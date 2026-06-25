@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>控制台 - Edge Blog</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Fira+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/admin/admin.css?v=14">
+</head>
+<body class="auth-loading">
+<div id="auth-loading" class="auth-loading-screen" aria-live="polite" aria-busy="true">
+  <div class="auth-loading-inner">加载中…</div>
+</div>
+<div id="login-screen" class="login-screen hidden">
+  <div class="login-box">
+    <div class="login-brand">
+      <h1>Edge Blog</h1>
+      <p>Cloudflare 边缘博客控制台</p>
+    </div>
+    <div id="login-fields">
+    <label for="login-user">用户名</label>
+    <input id="login-user" autocomplete="username" placeholder="admin">
+    <label for="login-pass">密码</label>
+    <input id="login-pass" type="password" autocomplete="current-password" placeholder="请输入密码">
+    <div id="login-captcha-wrap" class="hidden">
+      <label for="login-captcha-answer">验证码</label>
+      <div class="form-row-inline" style="flex-wrap:wrap;margin-bottom:.75rem">
+        <span id="login-captcha-q" class="form-hint" style="margin:0;align-self:center"></span>
+        <input id="login-captcha-answer" class="form-control" style="max-width:88px" inputmode="numeric" autocomplete="off" placeholder="结果">
+        <button type="button" class="btn sm" id="login-captcha-refresh">换一题</button>
+      </div>
+      <input type="hidden" id="login-captcha-token">
+    </div>
+    <button class="btn primary block" type="button" onclick="App.login()">登录</button>
+    </div>
+    <p class="login-switch hidden" id="login-switch-wrap">
+      <button type="button" class="btn-text" id="login-switch-btn" onclick="App.toggleLoginRegister()">没有账号？注册</button>
+    </p>
+    <div id="register-box" class="hidden">
+      <label for="reg-user">用户名</label>
+      <input id="reg-user" autocomplete="username">
+      <label for="reg-pass">密码</label>
+      <input id="reg-pass" type="password" autocomplete="new-password">
+      <label for="reg-email">邮箱（选填）</label>
+      <input id="reg-email" type="email" autocomplete="email">
+      <button class="btn primary block" type="button" onclick="App.register()">注册</button>
+      <p><button type="button" class="btn-text" onclick="App.toggleLoginRegister()">已有账号？登录</button></p>
+    </div>
+    <p id="login-error" class="error hidden" role="alert"></p>
+  </div>
+</div>
+
+<div id="app" class="app hidden">
+  <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
+  <aside class="aside" id="sidebar">
+    <div class="aside-head">
+      <div class="brand">
+        <span>Edge Blog</span>
+      </div>
+      <button type="button" class="sidebar-close" id="sidebar-close" aria-label="关闭菜单">
+        <span class="close-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+    <nav id="nav" class="nav">
+      <div class="nav-group">
+        <span class="nav-label">概览</span>
+        <a href="/admin/" data-page="dashboard"><span class="nav-icon" data-icon="dashboard"></span>控制台</a>
+      </div>
+      <div class="nav-group">
+        <span class="nav-label">内容</span>
+        <a href="/admin/write" data-page="write"><span class="nav-icon" data-icon="write"></span>撰写文章</a>
+        <a href="/admin/import" data-page="import"><span class="nav-icon" data-icon="import"></span>采集文章</a>
+        <a href="/admin/posts" data-page="posts"><span class="nav-icon" data-icon="posts"></span>管理文章</a>
+        <a href="/admin/pages" data-page="pages"><span class="nav-icon" data-icon="pages"></span>独立页面</a>
+        <a href="/admin/comments" data-page="comments"><span class="nav-icon" data-icon="comments"></span>评论管理<span id="badge-comments" class="badge hidden"></span></a>
+        <a href="/admin/media" data-page="media"><span class="nav-icon" data-icon="media"></span>媒体库</a>
+        <a href="/admin/attachments" data-page="attachments"><span class="nav-icon" data-icon="attachments"></span>附件管理</a>
+      </div>
+      <div class="nav-group">
+        <span class="nav-label">组织</span>
+        <a href="/admin/categories" data-page="categories"><span class="nav-icon" data-icon="categories"></span>分类</a>
+        <a href="/admin/tags" data-page="tags"><span class="nav-icon" data-icon="tags"></span>标签</a>
+        <a href="/admin/keywords" data-page="keywords"><span class="nav-icon" data-icon="keywords"></span>关键词</a>
+      </div>
+      <div class="nav-group">
+        <span class="nav-label">系统</span>
+        <a href="/admin/settings/general" data-page="settings"><span class="nav-icon" data-icon="settings"></span>设置</a>
+        <a href="/" target="_blank" rel="noopener" class="nav-external"><span class="nav-icon" data-icon="external"></span>查看站点</a>
+      </div>
+    </nav>
+    <div class="aside-foot">
+      <div class="user-chip">
+        <span class="user-avatar" aria-hidden="true"></span>
+        <span id="user-name" class="user-name">admin</span>
+      </div>
+      <button type="button" class="btn-text" onclick="App.logout()">退出登录</button>
+    </div>
+  </aside>
+  <div class="content-wrap">
+    <header class="mobile-header">
+      <button type="button" class="menu-toggle" id="menu-toggle" aria-label="打开菜单" aria-expanded="false" aria-controls="sidebar">
+        <span class="menu-icon" aria-hidden="true"></span>
+      </button>
+      <span class="mobile-title">Edge Blog</span>
+    </header>
+    <main id="main" class="main"></main>
+  </div>
+</div>
+<script src="/admin/admin.js"></script>
+</body>
+</html>

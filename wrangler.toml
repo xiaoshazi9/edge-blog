@@ -1,0 +1,22 @@
+name = "edge-blog"
+main = "src/index.ts"
+compatibility_date = "2024-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "blog-db"
+migrations_dir = "migrations"
+
+# R2 可选：若账号无法开通 R2，保持下方注释即可，图片请用 GitHub 图床（设置 → 图床）
+# [[r2_buckets]]
+# binding = "MEDIA"
+# bucket_name = "blog-media"
+
+[vars]
+SITE_TITLE = "Edge Blog"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+# 后台子路径由 Worker 返回 index.html，不能先走静态资源层（否则会 307 到 /admin/）
+run_worker_first = ["/admin", "/admin/*"]
